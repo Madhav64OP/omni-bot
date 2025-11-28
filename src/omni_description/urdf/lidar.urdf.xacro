@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="omni">
+    <!-- Lidar -->
+    <link name="lidar_link">
+        <visual name="">
+            <origin xyz="0 0 0" rpy="0.0 0.0 0.0"/>
+            <geometry>
+                <cylinder radius="0.08" length="0.05"/>
+            </geometry>
+            <material name="red"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="0.0 0.0 0.0"/>
+            <geometry>
+                <cylinder radius="0.08" length="0.05"/>
+            </geometry>
+        </collision>
+        <inertial>
+            <mass value="0.02"/>
+            <origin xyz="0 0 0" rpy="0.0 0.0 0.0"/>
+            <inertia ixx="0.000034833" ixy="0.0" ixz="0.0"
+                     iyy="0.000034833" iyz="0.0"
+                     izz="0.000064"/>
+        </inertial>
+    </link>
+    <joint name="lidar_joint" type="fixed">
+        <parent link="chassis_link"/>
+        <child link="lidar_link"/>
+        <origin xyz="0.0 0.0 0.15"/>
+    </joint>
+</robot>

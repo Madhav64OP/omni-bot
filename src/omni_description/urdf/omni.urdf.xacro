@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="omni">
+    <xacro:arg name='is_ignition' default='true'/>
+
+    <xacro:include filename="$(find omni_description)/urdf/properties.urdf.xacro"/>
+    <xacro:include filename="$(find omni_description)/urdf/ros2_control.xacro"/>
+    <xacro:include filename="$(find omni_description)/urdf/lidar.urdf.xacro"/>
+    <xacro:include filename="$(find omni_description)/urdf/lidar.plugin.xacro"/>
+
+    <xacro:unless value="$(arg is_ignition)">
+        <xacro:include filename="$(find omni_description)/urdf/material.classic.urdf.xacro"/>
+    </xacro:unless>
+
+    <xacro:property name="meshes_prefix" value="package://omni_description/meshes"/>
+
+    <link name="base_link"></link>
+
+    <link name="chassis_link">
+    <visual name="chassis_link">
+        <origin xyz="0 0 0.09" rpy="0.0 0.0 0.0"/>
+        <geometry>
+            <cylinder radius="0.30" length="0.08"/>
+        </geometry>
+        <material name="green"/>
+    </visual>
+    <collision>
+        <origin xyz="0 0 0.09" rpy="0.0 0.0 0.0"/>
+        <geometry>
+            <cylinder radius="0.30" length="0.08"/>
+        </geometry>
+    </collision>
+    <inertial>
+        <mass value="0.5"/>
+        <origin xyz="0 0 0.09" rpy="0.0 0.0 0.0"/>
+        <inertia ixx="0.011433" ixy="0.0" ixz="0.0" iyy="0.011433" iyz="0.0" izz="0.018"/>
+    </inertial>
+    </link>
+
+    <joint name="base_to_chassis" type="fixed">
+        <parent link="base_link"/>
+        <child link="chassis_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+
+    <xacro:macro name="mecanum_wheel" params="prefix x_pos y_pos">
+        <link name="${prefix}_wheel_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${pi/2} 0.0 0.0"/>
+                <geometry>
+                    <cylinder radius="${wheel_z_offset}" length="0.05"/>
+                </geometry>
+                <material name="gray">
+                    <color rgba="0.5 0.5 0.5 1.0"/>
+                </material>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${pi/2} 0.0 0.0"/>
+                <geometry>
+                    <sphere radius="${wheel_z_offset}"/> 
+                </geometry>
+                <surface>
+                    <contact>
+                        <ode>
+                            <kp>1000000.0</kp> 
+                            <kd>100.0</kd>
+                        </ode>
+                    </contact>
+                </surface>
+            </collision>
+            <inertial>
+                <mass value="0.2"/>
+                <origin xyz="0 0 0" rpy="0.0 0.0 0.0"/>
+                <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+            </inertial>
+        </link>
+
+        <joint name="${prefix}_wheel_joint" type="continuous">
+            <parent link="chassis_link"/>
+            <child link="${prefix}_wheel_link"/>
+            <origin xyz="${x_pos} ${y_pos} ${wheel_z_offset}" rpy="0 0 0"/>
+            <axis xyz="0 -1 0"/>
+
+            <limit effort="1000.0" velocity="30.0"/>
+            <dynamics damping="0.0" friction="0.0"/>
+        </joint>
+
+        <gazebo reference="${prefix}_wheel_link">
+            <material>Gazebo/Grey</material>
+            <mu1>0.8</mu1> 
+            <mu2>0.8</mu2>
+        </gazebo>
+    </xacro:macro>
+
+    <xacro:mecanum_wheel prefix="front_left"  x_pos="${x_offset}"  y_pos="${y_offset}" />
+    <xacro:mecanum_wheel prefix="front_right" x_pos="${x_offset}"  y_pos="-${y_offset}" />
+    <xacro:mecanum_wheel prefix="rear_left"   x_pos="-${x_offset}" y_pos="${y_offset}" />
+    <xacro:mecanum_wheel prefix="rear_right"  x_pos="-${x_offset}" y_pos="-${y_offset}" />
+
+</robot>
